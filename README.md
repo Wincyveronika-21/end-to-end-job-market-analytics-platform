@@ -1,14 +1,14 @@
 # End-to-End Job Market Analytics Platform
 
-An application that collects job postings, transforms and stores them in a
-SQLite database, and presents job-market insights through a web dashboard,
-FastAPI endpoints, and a chatbot.
+An end-to-end job-market analytics application that collects job postings,
+transforms and stores them in SQLite, and presents insights through an
+interactive dashboard, FastAPI endpoints, and career tools.
 
 ## Problem
 
-Job seekers need a clearer way to compare job postings and understand which
-skills, salaries, work modes, and locations are in demand. This project turns
-job-posting data into searchable market insights and career-planning tools.
+Job seekers need a clearer way to compare postings and understand which skills,
+salaries, work modes, and locations are in demand. This project turns job
+posting data into searchable market insights and career-planning tools.
 
 ## Architecture
 
@@ -21,35 +21,39 @@ flowchart LR
     D --> F[Job-Market Chatbot]
 ```
 
-The pipeline can also generate synthetic demonstration postings. The API runs
-an ingestion pass at startup and starts a periodic scheduler.
+The pipeline can also generate synthetic demonstration postings. The API
+initializes the database, runs an ingestion pass at startup, and starts a
+periodic scheduler.
 
 ## Features
 
-- ETL pipeline to collect, clean, standardize, and store job postings and
-  extracted skills
-- Analytics for skill demand, salary, work mode, and hiring locations
-- Interactive dashboard with job search, category and work-mode filters, and
-  charts
-- Resume skill matching and a career learning plan
-- Add-on tools for skill-gap analysis, salary prediction, skill-demand trends,
-  fresher insights, and city opportunities
-- Chatbot for job-market questions and a separate extras chat with read-only
-  SQL and learning-roadmap features
-- CSV export for Power BI
+- Ingests postings from Remotive and Jobicy, with synthetic records available
+  for local demonstrations
+- Analyzes job volume, skill demand, salary, work mode, and hiring locations
+- Provides an interactive dashboard with job search, category and work-mode
+  filters, and charts
+- Matches resume skills to job requirements and creates career learning plans
+- Includes skill-gap analysis, salary prediction, demand trends, fresher
+  insights, and a city-opportunity map
+- Provides job-market chat and an extras chat with read-only SQL and
+  learning-roadmap features
+- Exports data as CSV for Power BI
 
 ## Tech Stack
 
-Python, SQLite, FastAPI, HTML, CSS, JavaScript, Chart.js, Pandas,
-scikit-learn, statsmodels, and pytest.
+- **Backend:** Python 3.11+, FastAPI, Uvicorn
+- **Data and machine learning:** SQLite, SQL, Pandas, scikit-learn,
+  statsmodels
+- **Frontend:** HTML, CSS, JavaScript, Chart.js, Plotly
+- **Tests:** pytest
 
 ## Results
 
-The local database snapshot (`data/job_market.db`) contains **2,217
-job postings** across Remotive, Jobicy, and generated demonstration data.
-Counts can change when the ETL pipeline runs.
+The local database snapshot contained **2,217 job postings** when measured.
+That total comprised 31 Remotive postings, 706 Jobicy postings, and 1,480
+generated demonstration postings. Counts can change when the ETL pipeline runs.
 
-Top skills in this snapshot, counted by postings:
+Top skills in that snapshot, counted by postings:
 
 | Skill | Postings |
 |---|---:|
@@ -61,80 +65,89 @@ Top skills in this snapshot, counted by postings:
 
 ![Job Market Analytics dashboard](docs/extras/images/dashboard.png)
 
-More screenshots and details are available in the
-[extras guide](docs/extras/README.md).
+More feature screenshots are in [`docs/extras/images`](docs/extras/images/).
+See the [extras guide](docs/extras/README.md) for feature details.
 
-## Project Structure
-
-- `etl/` - job collectors, transformation, pipeline, and scheduler
-- `database/` - SQLite schema and database manager
-- `api/` - FastAPI application and feature routers
-- `backend/` - analytics services and feature modules
-- `dashboard/` - dashboard UI and extras pages
-- `chatbot/` - job-market chatbot and extras chat modules
-- `data/` - local SQLite database and ETL input/output folders
-- `docs/` - documentation and screenshots
-- `tests/` - platform and extras tests
-- `notebooks/` - exploratory analysis
-
-## How to Run
+## Run Locally
 
 ### Prerequisites
 
-- Python 3.11 or newer
 - Git
-- Internet access for installing dependencies and collecting live postings
+- Python 3.11 or newer
+- Internet access to install dependencies and collect live postings
 
-### Get the project
+### Clone and create a virtual environment
 
 ```powershell
 git clone https://github.com/Wincyveronika-21/end-to-end-job-market-analytics-platform.git
 cd end-to-end-job-market-analytics-platform
-```
-
-### Install
-
-From the project root, create and activate a virtual environment, then install
-the dependencies:
-
-```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m pip install -r requirements-extras.txt
 ```
 
-### Run the ETL pipeline
+On macOS or Linux, create and activate the environment with:
 
-```powershell
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### Install dependencies
+
+With the virtual environment active, run:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt -r requirements-extras.txt
+```
+
+### Run the ETL pipeline manually (optional)
+
+```bash
 python -m etl.pipeline
 ```
 
 ### Start the API and dashboard
 
-```powershell
+```bash
 python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
-The dashboard is served by the API; no separate dashboard command is needed.
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) for the main dashboard,
-[/static/extras/index.html](http://127.0.0.1:8000/static/extras/index.html)
-for the extras, or [/docs](http://127.0.0.1:8000/docs) for the API
-documentation. Stop the server with `Ctrl+C`.
+The API initializes the database and runs ingestion at startup, so a separate
+ETL run is optional. The dashboard is served by the API; no separate dashboard
+command is needed. Open the [dashboard](http://127.0.0.1:8000/),
+[extras workspace](http://127.0.0.1:8000/static/extras/index.html), or
+[API documentation](http://127.0.0.1:8000/docs). Stop the server with
+`Ctrl+C`.
 
 ## Tests
 
-Run the platform and extras tests from the project root:
+The platform test module defines nine test functions. Run the platform and
+extras tests from the project root:
 
-```powershell
+```bash
 python -m pytest -q tests/extras tests/test_platform.py
 ```
 
-## Future Improvements
+## Project Structure
 
-- Schedule and monitor data-quality checks
-- Add more job data sources
-- Expand automated tests and deployment options
+```text
+api/                 FastAPI application and feature routers
+backend/             Analytics services and feature implementations
+chatbot/             Job-market assistants
+config/              Application and database configuration
+dashboard/           Dashboard pages and extras
+data/                ETL data and local database
+database/            SQLite schema and database manager
+docs/                Guides and screenshots
+etl/                 Collectors, transformations, and scheduler
+models/              Generated model artifacts
+tests/               Platform and feature tests
+utils/               Shared utilities
+```
+
+For Power BI connection and data-model guidance, see
+[`docs/power_bi_guide.md`](docs/power_bi_guide.md).
 
 ## Author
 
